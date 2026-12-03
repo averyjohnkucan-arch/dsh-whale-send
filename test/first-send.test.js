@@ -7,8 +7,9 @@ import { dirname, join } from "node:path";
 import puppeteer from "puppeteer";
 
 const require = createRequire(import.meta.url);
-const sheet =
-  require.resolve("@deepseek-ai/dsh-client-ui-brand-official/assets/breach-atlas-43c5305a3d4d.webp");
+const atlasAsset =
+  "@deepseek-ai/dsh-client-ui-brand-official/assets/breach-atlas-43c5305a3d4d.webp";
+const sheet = require.resolve(atlasAsset);
 const html = `<!doctype html><style>body{margin:0;display:flex;--dsw-alias-bg-base:white}aside{width:160px;background:#445566;height:100vh}main{flex:1;height:100vh;position:relative}canvas[data-home-whale]{opacity:.18;font-family:monospace;--home-whale-code-ink:#123456}</style>
 <aside><a href="#sidebar" onclick="event.preventDefault();this.dataset.clicked=1">Sidebar action</a><div id="settings"></div></aside><main data-conversation-content data-content-phase="hero" data-conversation-session="1"><div id="frame"></div>
 <div class="native_titleGroup"><span>Welcome heading</span></div><canvas data-home-whale style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div data-composer-card><textarea data-composer-input></textarea><button aria-busy="false" class="test_primary">Send</button></div></main>
@@ -19,7 +20,7 @@ function send(){document.querySelector('textarea').value='';body.querySelector('
 button.onclick=()=>setTimeout(send,750);
 document.querySelector('textarea').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey)send()};
 window.__ModuleLoader__={load(spec){
- const dependency=()=>React;dependency.asset=()=>'/atlas.webp';
+ const dependency=()=>React;dependency.asset=asset=>'/'+asset;
  spec.factory(dependency).apply({slots:{inject:(key,fn)=>fn(),register:(opts,Component)=>{
   const frame=opts.name==='conversation.hero.frame';
   const root=ReactDOM.createRoot(document.getElementById(frame?'frame':'settings'));
@@ -42,7 +43,7 @@ async function openFixture(t) {
   }
   const atlas = await readFile(sheet);
   const server = createServer((req, res) => {
-    if (req.url === "/atlas.webp")
+    if (req.url === "/plugins/" + atlasAsset)
       res.writeHead(200, { "content-type": "image/webp" }).end(atlas);
     else if (scripts.has(req.url))
       res
